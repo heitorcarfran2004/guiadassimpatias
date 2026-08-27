@@ -14,11 +14,14 @@
 <script>
   const link = '/promo';
 
+  // Fica true quando a pessoa vai para o checkout. Sem isso, sair da pagina
+  // rumo ao pagamento dispararia o popstate e jogaria ela na oferta de saida.
+  window.__indoParaCheckout = false;
+
   function setBackRedirect(url) {
-    let urlBackRedirect = url;
-    urlBackRedirect = urlBackRedirect =
-      urlBackRedirect.trim() +
-      (urlBackRedirect.indexOf('?') > 0 ? '&' : '?') +
+    let urlBackRedirect =
+      url.trim() +
+      (url.indexOf('?') > 0 ? '&' : '?') +
       document.location.search.replace('?', '').toString();
 
     history.pushState({}, '', location.href);
@@ -26,7 +29,7 @@
     history.pushState({}, '', location.href);
 
     window.addEventListener('popstate', () => {
-      console.log('onpopstate', urlBackRedirect);
+      if (window.__indoParaCheckout) return;
       setTimeout(() => {
         location.href = urlBackRedirect;
       }, 1);
@@ -34,6 +37,24 @@
   }
 
   setBackRedirect(link);
+
+  document.addEventListener('DOMContentLoaded', function () {
+    // Botoes de compra: marca a saida como intencional e deixa o link seguir.
+    document.querySelectorAll('a[href*="ggcheckout"]').forEach(function (a) {
+      a.addEventListener('click', function () {
+        window.__indoParaCheckout = true;
+      });
+    });
+
+    // Ancoras internas por scroll programatico — nao mexem na URL nem no historico.
+    document.querySelectorAll('.ir-oferta').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.preventDefault();
+        var alvo = document.getElementById('oferta');
+        if (alvo) alvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  });
 </script>
 <style>
   :root{
@@ -90,7 +111,8 @@
   .btn{display:inline-block;background:var(--verde);color:#fff;font-weight:800;
     font-size:clamp(15px,2vw,18px);letter-spacing:.4px;padding:19px 44px;border-radius:10px;
     text-decoration:none;text-align:center;box-shadow:0 6px 20px rgba(31,164,99,.28);
-    transition:transform .16s,box-shadow .16s,background .16s}
+    transition:transform .16s,box-shadow .16s,background .16s;
+    border:none;cursor:pointer;font-family:inherit;line-height:1.2}
   .btn:hover{background:var(--verde-esc);transform:translateY(-2px);box-shadow:0 10px 26px rgba(31,164,99,.34)}
   .btn.full{width:100%}
   .micro{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:14px;font-size:13px;color:var(--cinza)}
@@ -391,7 +413,7 @@
       <img src="assets/img/hero.png" alt="A coleção 100 Simpatias Ilustradas e Explicadas com os 5 bônus" fetchpriority="high">
     </div>
     <div class="hero-btn">
-      <a href="#oferta" class="btn">QUERO A MINHA COLEÇÃO</a>
+      <button type="button" class="btn ir-oferta">QUERO A MINHA COLEÇÃO</button>
     </div>
     <ul class="checks">
       <li><span class="ck">✓</span> 100 páginas ilustradas uma a uma</li>
@@ -661,7 +683,7 @@
           <li>🎁 <span><b>BÔNUS 5:</b> Substituições e Segurança</span></li>
         </ul>
         <div class="vagas"><span class="ponto"></span> R$ 137 EM BÔNUS INCLUSOS SEM CUSTO</div>
-        <a href="#" class="btn full">SIM! QUERO TUDO</a>
+        <a href="https://ggcheckout.app/checkout/v5/2Z0TMEHcfZ7XyKTJQRt2" class="btn full">SIM! QUERO TUDO</a>
         <div class="selos-pgto">
           <span>🔒 Compra segura</span><span>🛡️ 7 dias de garantia</span><span>⚡ Entrega imediata</span>
         </div>
@@ -728,7 +750,7 @@
     <div class="ancora">De <s>R$ 218,00</s> por apenas</div>
     <div class="preco"><small>R$</small>10<span style="font-size:.4em">,00</span></div>
     <div class="parcela">Pagamento único · acesso imediato · 7 dias de garantia</div>
-    <a href="#" class="btn">QUERO A MINHA COLEÇÃO</a>
+    <a href="https://ggcheckout.app/checkout/v5/rxMZ9V0zguQgFnoJNZX0" class="btn">QUERO A MINHA COLEÇÃO</a>
     <div class="micro"><span>🔒 Compra segura</span><span>⚡ Chega em minutos no e-mail</span></div>
   </div>
 </section>
@@ -750,7 +772,7 @@
     <div class="modal-topo">
       <button class="fechar" id="fechar" aria-label="Fechar">✕</button>
       <span class="pill">✦ Espera! Só um instante</span>
-      <h3 id="modal-titulo">Leve os 5 bônus por<br>menos de R$ 6 a mais</h3>
+      <h3 id="modal-titulo">Leve os 5 bônus por<br>menos de R$ 7 a mais</h3>
     </div>
     <div class="modal-corpo">
       <p style="font-size:15px;color:var(--cinza);margin-bottom:18px">
@@ -765,10 +787,10 @@
       </ul>
       <div class="comparativo">
         <div class="comp-item velho"><b>R$ 22,90</b><span>preço normal</span></div>
-        <div class="comp-item novo"><b>R$ 15,90</b><span>agora, só nesta tela</span></div>
+        <div class="comp-item novo"><b>R$ 16,90</b><span>agora, só nesta tela</span></div>
       </div>
-      <div class="economia">Você economiza R$ 7,00 · e leva R$ 137 em bônus</div>
-      <a href="#" class="btn full">SIM, QUERO OS 5 BÔNUS</a>
+      <div class="economia">Você economiza R$ 6,00 · e leva R$ 137 em bônus</div>
+      <a href="https://ggcheckout.app/checkout/v5/grmdWQDx6T8Nz3bWkAf9" class="btn full">SIM, QUERO OS 5 BÔNUS</a>
       <button class="recusar" id="recusar">Não, quero só as 100 simpatias por R$ 10,00</button>
     </div>
   </div>
@@ -787,7 +809,10 @@
     abrir.addEventListener('click',abre);
     fechar.addEventListener('click',fecha);
     // recusar segue para o checkout de R$ 10
-    recusar.addEventListener('click',function(){ fecha(); window.location.href='#'; });
+    recusar.addEventListener('click',function(){
+      window.__indoParaCheckout = true;
+      window.location.href='https://ggcheckout.app/checkout/v5/fLj5sSEnFhO5gpoFlCRx';
+    });
     ov.addEventListener('click',function(e){ if(e.target===ov) fecha(); });
     document.addEventListener('keydown',function(e){ if(e.key==='Escape') fecha(); });
   })();
